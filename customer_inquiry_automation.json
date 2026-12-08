@@ -1,0 +1,453 @@
+{
+  "name": "Switch node workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "switch_node",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        96
+      ],
+      "id": "10491c0d-dcd6-4885-ab51-5d748dc61b50",
+      "name": "Webhook",
+      "webhookId": "54d9828e-7b82-42f2-afe4-ce1420ba8365"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e7dbe6a6-2797-484c-9389-ca40624682b5",
+              "name": "Name",
+              "value": "={{ $json.body.data.fields[0].value }}",
+              "type": "string"
+            },
+            {
+              "id": "b8256ac9-2ed3-4dc4-9c2f-90c99ba22100",
+              "name": "Email",
+              "value": "={{ $json.body.data.fields[1].value }}",
+              "type": "string"
+            },
+            {
+              "id": "25dba633-85dc-42e0-ae13-27ba2d863a45",
+              "name": "Service",
+              "value": "={{ $json.body.data.fields[2].value }}",
+              "type": "string"
+            },
+            {
+              "id": "81127357-576f-4df4-a178-3369cc9ddd6f",
+              "name": "Budget",
+              "value": "={{ $json.body.data.fields[3].value }}",
+              "type": "string"
+            },
+            {
+              "id": "502c5654-58ee-495c-a0ce-1af611317678",
+              "name": "Urgency",
+              "value": "={{ $json.body.data.fields[4].value }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        96
+      ],
+      "id": "9b516da1-fd2c-4605-ac7a-14bf8e4efb2b",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "sendTo": "tonnycard.m.omusonga@gmail.com",
+        "subject": "= New lead received from  {{ $json.Name }}",
+        "emailType": "text",
+        "message": "=High-priority lead received. Please follow up.\nService :{{ $json.Service }}\n\nBudget  {{ $json.Budget }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1120,
+        96
+      ],
+      "id": "0317e4f3-7ac7-4faf-9c61-5d89aef93bbc",
+      "name": "Send a message",
+      "webhookId": "cc6705fb-3669-49d2-b5bf-bbb33ef1c7de",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "obYLeNU24q8t5Ied",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1HIAdMKXa2qM32Gip7tpOdNA2D1cMorDyqeAnoyBJ7vM",
+          "mode": "list",
+          "cachedResultName": "Lead Capture Customer sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1HIAdMKXa2qM32Gip7tpOdNA2D1cMorDyqeAnoyBJ7vM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1074980761,
+          "mode": "list",
+          "cachedResultName": "switchnode  ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1HIAdMKXa2qM32Gip7tpOdNA2D1cMorDyqeAnoyBJ7vM/edit#gid=1074980761"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $('Edit Fields').item.json.Name }}",
+            "Email": "={{ $('Edit Fields').item.json.Email }}",
+            "Service": "={{ $('Edit Fields').item.json.Service }}",
+            "Budget": "={{ $('Edit Fields').item.json.Budget }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Service",
+              "displayName": "Service",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Budget",
+              "displayName": "Budget",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1120,
+        288
+      ],
+      "id": "511e4b01-a7bb-4fb8-be76-15c45a439a8f",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "fnXBJh73Tnz8M1oz",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.Email }}",
+        "subject": "Lead capture inquiry  confirmation",
+        "emailType": "text",
+        "message": "=Hello {{ $json.Name }} \n\nThank you  for your inquiry we acknowledge  your  email . Our sales team will reach out shortly .\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1120,
+        -96
+      ],
+      "id": "7ce768b1-666f-4126-aa93-fe0bdc58d389",
+      "name": "Send a message1",
+      "webhookId": "4e4fb03a-c141-44a1-9ec1-d60ff827b05f",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "obYLeNU24q8t5Ied",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.Service }}",
+                    "rightValue": "=AI Automation",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "id": "b0bfcdc8-147b-48f7-944c-bd31f7668108"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "AI Automation "
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "2ecdf4ab-d154-4a27-91eb-0e328d6f70e5",
+                    "leftValue": "={{ $json.Service }}",
+                    "rightValue": "website development",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Website Dev"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "2dbc1ad2-41a8-4081-a66d-a510d6073ec2",
+                    "leftValue": "={{ $json.Service }}",
+                    "rightValue": "Training",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "AI Training "
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        448,
+        80
+      ],
+      "id": "17fd3119-1eac-452d-938a-a88b38ba28d9",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "c5242eb7-dd09-40cd-bc32-145b1aae57f7",
+              "leftValue": "={{ $('Edit Fields').item.json.Budget }}",
+              "rightValue": "50000",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "5763ec34-b36f-4bd9-becb-f8fbdca07f12",
+              "leftValue": "={{ $('Edit Fields').item.json.Budget }}",
+              "rightValue": "50000",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        896,
+        96
+      ],
+      "id": "de17d9e7-d412-482a-81b1-afddaa2654a4",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "numberInputs": 3,
+        "options": {
+          "includeUnpaired": true
+        }
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        672,
+        80
+      ],
+      "id": "ce38f924-ca28-4f69-931c-864ce6f93002",
+      "name": "Merge",
+      "alwaysOutputData": false
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message1": {
+      "main": [
+        []
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ],
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "4c2d8073-39c6-4809-8905-4d1d03a934e2",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "5fef36f413eb0e08dbf0fda7a88916191b3c989dc0578b3bd49abb3fa22d0822"
+  },
+  "nodeGroups": [],
+  "id": "FhznAMtWuoClYwXG",
+  "tags": []
+}
